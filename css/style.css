@@ -114,3 +114,12 @@ fieldset{border:0;margin:26px 0 0;padding:0}legend{padding:0;font-weight:700;fon
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .flag{margin-top:20px}.flag summary{cursor:pointer;font-weight:600;padding:10px 0}.flag .ways{display:flex;flex-wrap:wrap;gap:8px}
 .extra-box{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+/* Review page */
+.reviewing main{display:block;overflow:visible}.reviewing header .plain{background:none;color:#fff;border-color:#fff}
+.signin{max-width:420px;margin:40px auto;padding:0 20px;display:grid;gap:16px}.signin input,.decide input[type=date]{display:block;width:100%;height:48px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px}.signin p{margin:0}
+.signin .qr{width:220px;background:#fff;padding:10px;border-radius:8px}.signin code{overflow-wrap:anywhere}[role=alert]{color:light-dark(#a8123f,#ff9cc6);font-weight:600}[role=alert]:empty,[role=status]:empty{display:none}
+.queue,.one{max-width:1080px;margin:0 auto;padding:24px 20px}.queue .chips button:not(.link){padding-inline:16px}.queue .chips .link{border:0;padding-left:8px}.queue .cards{margin-inline:0}.queue .cards button{padding-inline:8px}
+.one h2{margin-top:14px;font-size:32px}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:32px;margin-top:18px}.one #pinmap{height:340px;border-radius:8px;border:1.5px solid var(--line);isolation:isolate}.one #photo img{width:100%;border-radius:8px;border:1.5px solid var(--line)}
+.one dl{margin-top:0}.decide{display:grid;gap:12px;margin-top:20px}.decide h3{margin-top:14px;font-size:20px}.decide p,.decide blockquote{margin:0}.decide blockquote{padding:12px 16px;background:var(--tint);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.decide p{overflow-wrap:anywhere}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.tick input{width:22px;height:22px;accent-color:var(--magenta);flex:none}.one .ways{display:flex;flex-wrap:wrap;gap:10px}
+.tag.alarm{background:#a8123f;border-color:#a8123f;color:#fff;border-style:solid}
