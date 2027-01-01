@@ -24,7 +24,7 @@
   const news = () => draft.via === 'news';
   const linkProblem = () => { try { return /^https?:$/.test(new URL(draft.news).protocol) ? '' : 'The link should start with https://'; } catch { return 'That link doesn’t look right. It should start with https://'; } };
   const emailBoxes = () => `
-        <div class="emailbox"><label for="email">Email for score tracking (optional)<input type="email" id="email" name="email" autocomplete="email" value="${esc(draft.email)}"><small>Only needed to keep your SlideScore between visits. You can send your report without it. Your score is ${myScore()} so far.</small></label></div>
+        <div class="emailbox"><label for="email">Email for score tracking (optional)<input type="email" id="email" name="email" autocomplete="email" value="${esc(draft.email)}"><small>${LIVE ? 'Your SlideScore is kept on this device. Adding an email links it to you, so we can bring it back later.' : 'Only needed to keep your SlideScore between visits.'} You can send your report without it. Your score is ${myScore()} so far.</small></label></div>
         <div class="emailbox">${radios('follow', ['Yes', 'No'], 'Is it okay if we contact you about this report?')}<small>Your report goes through and your score is tracked either way. Your email is encrypted, and no one can see it unless you choose Yes.</small></div>`;
   const emailProblem = () => draft.email && !$('email').checkValidity() ? 'That email address doesn’t look right.' : draft.follow === 'Yes' && !draft.email ? 'Add an email so we can contact you, or choose No.' : '';
 
@@ -93,7 +93,8 @@
         const shut = (draft.county ? '' : row('Exact spot', `${draft.lat.toFixed(5)}, ${draft.lon.toFixed(5)}`, 'where')) + (news() ? row('Screenshot', draft.photo ? 'Yes' : '', extra) : row('Someone hurt', draft.hurt ? 'Possibly' : 'Not reported', 'damage') + (draft.email && draft.follow === 'Yes' ? row('Email', draft.email, extra) : ''));
         const email = news() ? emailBoxes() : draft.email && draft.follow !== 'Yes' ? '<p class="small">Your email is used only to track your score, and no one can see it.</p>' : '';
         return title('Does this look right?') + `<div class="review"><section><h3>Everyone will see</h3><dl>${open}</dl></section>${shut ? `<section class="private"><h3>Only the reviewer will see</h3><dl>${shut}</dl></section>` : ''}</div>${email}
-        <p class="small">In this prototype nothing is sent. Your test report shows only in this browser tab.</p>`;
+        ${LIVE ? `<div class="extra-box" aria-hidden="true"><label>Website<input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label></div><p class="small">Your report shows on the map right away. ${news() ? 'The link shows' : 'Notes, links and photos show'} once the reviewer has checked ${news() ? 'it' : 'them'}.</p>`
+          : '<p class="small">In this prototype nothing is sent. Your test report shows only in this browser tab.</p>'}`;
       },
       check: () => news() ? emailProblem() : '' }
   };
@@ -198,15 +199,23 @@
       : `<label class="upload" for="photo"><strong>Add a ${thing}</strong><small>${esc(message || (news() ? 'Only the reviewer will see it, not the public map.' : 'Taken from a safe distance. We remove its hidden location data.'))}</small><input type="file" id="photo" accept="image/*"></label>`;
   }
 
-  function finish() {
+  async function finish() {
+    let id = 'mine-' + Date.now();
+    if (LIVE) {
+      checking = true; $('next').disabled = $('back').disabled = true; $('next').textContent = 'Sending…'; error.textContent = '';
+      try { id = (await sendReport({ ...draft, website: $('website')?.value })).id; }
+      catch (e) { error.textContent = e.message; $('next').textContent = 'Try again'; return; }
+      finally { checking = false; $('next').disabled = $('back').disabled = false; }
+    }
     const pub = draft.county ? middleOf(countyOf(draft.county).shape) : publicPoint(draft.lat, draft.lon);
     const { lat, lon, from, email, follow, hurt, photoName, ...open } = draft; // the private answers are left behind here
     const inCounty = draft.county || countyAt(draft.lat, draft.lon)?.id || '';
-    const r = { ...open, inCounty, added: daysAgo(0), id: 'mine-' + Date.now(), pub, place: draft.county ? `Somewhere in ${countyOf(draft.county).label}` : placeName(pub.lat, pub.lon) };
+    const r = { ...open, inCounty, added: daysAgo(0), id, pub, place: draft.county ? `Somewhere in ${countyOf(draft.county).label}` : placeName(pub.lat, pub.lon) };
     if (news()) r.photo = ''; // screenshots are someone else's work, so only the reviewer gets them
     const before = mine;
-    mine = [r, ...mine];
-    if (!store.set('spot-mine', mine)) store.set('spot-mine', mine.map(({ photo, ...m }) => m));
+    // Notes, links and photos wait for review, so a real report joins the list without them, as everyone else sees it.
+    mine = [LIVE ? { ...r, live: true, notes: '', news: '', photo: '' } : r, ...mine];
+    if (!keepMine(mine)) keepMine(mine.map(({ photo, ...m }) => m));
     const won = newBadges(before, mine), gained = scoreOf(mine) - scoreOf(before);
     draft = blank(); at = 0; save();
     box.innerHTML = `<div class="done"><div class="hero">${r.photo ? `<img src="${r.photo}" alt="Your photo">` : sketch(r.type)}</div>${title('Thanks, it’s on the map', `${typeOf(r.type).name}, ${esc(r.place.replace(/^[NS](?=ear|omewhere)/, c => c.toLowerCase()))}. It’s marked “unverified” until someone reviews it.`)}${won.length ? `<p class="small">New in your notebook, +${gained} SlideScore</p><div class="badges won">${won.map(wonCard).join('')}</div>` : ''}<button type="button" class="go" id="see" data-see="${r.id}">See it on the map</button><p class="small">This is a test report. It stays in this browser tab and disappears when you close it.</p></div>`;

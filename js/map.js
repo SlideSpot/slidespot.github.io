@@ -49,19 +49,23 @@ const goTo = (map, hit) => hit.bounds ? map.fitBounds(L.geoJSON(hit.bounds).getB
 
 const pinIcon = (r, on) => L.divIcon({ className: '', iconSize: [38, 38], html: `<span class="mk ${r.reviewed ? 'ok' : ''} ${on ? 'on' : ''}" style="--c:${typeOf(r.type).color}">${glyph(typeOf(r.type).group)}</span>` });
 
-// Anything entered here stays in this browser tab.
+// Answers in progress stay in this browser tab.
 const store = {
   get(k, fallback) { try { return JSON.parse(sessionStorage.getItem(k)) ?? fallback; } catch { return fallback; } },
   set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
 };
-let mine = store.get('spot-mine', []);
+// Your own reports. In the prototype they last as long as the tab. Real ones are remembered on this device, without the private answers.
+const mineStore = LIVE ? localStorage : sessionStorage, mineKey = LIVE ? 'slidespot-mine' : 'spot-mine';
+const keepMine = list => { try { mineStore.setItem(mineKey, JSON.stringify([...list, ...away])); return true; } catch { return false; } };
+let mine = [], away = []; // "away" holds your reports that are off the map for now. They don't count toward your score.
+try { const kept = JSON.parse(mineStore.getItem(mineKey)) || []; mine = kept.filter(r => !r.off); away = kept.filter(r => r.off); } catch {}
 let picked = null, zone = null;
 const filter = { groups: new Set(GROUPS.map(g => g.id)), days: 'all', status: 'all', via: 'all' };
 const panel = document.getElementById('panel');
 const map = baseMap('map');
 const markers = L.layerGroup().addTo(map);
 
-const allReports = () => [...mine, ...SAMPLES].sort((a, b) => b.date.localeCompare(a.date));
+const allReports = () => [...mine, ...(LIVE ? published.filter(r => !mine.some(m => m.id === r.id)) : SAMPLES)].sort((a, b) => b.date.localeCompare(a.date));
 // Everyday amounts of dirt and rock, with rough volumes in cubic yards for the scientists.
 const AMOUNTS = [
   { id: 'A pickup load', vol: 'about 2 cubic yards', icon: '<path d="M3 24V15H19L23 9H32L36 15H45V24H3Z"/><circle cx="12" cy="25" r="4"/><circle cx="36" cy="25" r="4"/>' },
@@ -78,7 +82,7 @@ const AMOUNTS = [
 const amountText = id => { const a = AMOUNTS.find(x => x.id === id); return !a ? '' : a.vol ? `${a.id} (${a.vol})` : a.id; };
 const inFilters = r => (filter.days === 'all' || r.date >= daysAgo(+filter.days)) && (filter.status === 'all' || (filter.status === 'reviewed') === !!r.reviewed) && (filter.via === 'all' || filter.via === (r.via || 'seen'));
 const shown = () => allReports().filter(r => inFilters(r) && filter.groups.has(typeOf(r.type).group));
-const badge = r => `${r.via === 'news' ? '<span class="tag src">From the news</span>' : ''}<span class="tag ${r.reviewed ? 'ok' : ''}">${r.reviewed ? 'Reviewed' : 'Unverified'}</span><span class="tag src">${r.sample ? 'Sample' : 'Your test report'}</span>`;
+const badge = r => `${r.via === 'news' ? '<span class="tag src">From the news</span>' : ''}<span class="tag ${r.reviewed ? 'ok' : ''}">${r.reviewed ? 'Reviewed' : 'Unverified'}</span>${LIVE && !mine.includes(r) ? '' : '<span class="tag src">' + (r.sample ? 'Sample' : LIVE ? 'Your report' : 'Your test report') + '</span>'}`;
 const whenText = r => niceDay(r.date) + (r.time ? `, ${niceTime(r.time)}` : r.part && r.part !== 'Not sure' ? `, ${r.part.toLowerCase()}` : '');
 
 function drawMarkers() {
@@ -105,10 +109,13 @@ function drawList() {
       <label for="f-via">Source<select id="f-via">${opts({ all: 'All sources', seen: 'Seen in person', news: 'From the news' }, filter.via)}</select></label>
     </div>
     <ul class="cards">${rows.map(r => `<li><button type="button" data-id="${esc(r.id)}"><span class="thumb">${r.photo ? `<img src="${esc(r.photo)}" alt="">` : sketch(r.type)}</span><span><strong>${typeOf(r.type).name}</strong><span>${esc(r.place)}</span><span>${whenText(r)}</span><span class="tags">${badge(r)}</span></span></button></li>`).join('')}</ul>
-    ${rows.length ? '' : '<p class="empty">No reports match. <button type="button" class="link" id="reset">Show everything</button></p>'}
+    ${loadProblem ? '<p class="empty">Reports couldn’t load. <button type="button" class="link" id="reload">Try again</button></p>' : rows.length ? '' : LIVE && !allReports().length ? '<p class="empty">No reports yet. You could add the first one.</p>' : '<p class="empty">No reports match. <button type="button" class="link" id="reset">Show everything</button></p>'}
     <p class="small">Points are approximate, within about a mile. Some news reports only give a county, so their marker sits in the middle of it.</p>
     ${INVENTORY.note()}`;
 }
+
+const problemForm = `<details class="flag"><summary>Report a problem</summary><p class="small">Tell the reviewer if something is wrong with this report.</p>
+      <div class="ways">${['It isn’t a landslide', 'It’s in the wrong place', 'It’s private or unkind', 'It’s spam'].map(t => `<button type="button" class="plain" data-flag="${t}">${t}</button>`).join('')}</div><p role="status"></p></details>`;
 
 function drawDetail(r) {
   const row = (k, v) => v && v.length ? `<div><dt>${k}</dt><dd>${esc(Array.isArray(v) ? v.join(', ') : v)}</dd></div>` : '';
@@ -119,7 +126,7 @@ function drawDetail(r) {
     <h2 tabindex="-1">${typeOf(r.type).name}</h2>${typeOf(r.type).cue ? `<p class="small">${typeOf(r.type).cue}</p>` : ''}<p class="tags">${badge(r)}</p>
     <dl>${row('Where', r.place)}${row('When', whenText(r) + (r.sure ? ` (${r.sure.toLowerCase()})` : ''))}${row('Rain', r.rain)}${row('Also', r.also)}${row('Amount moved', amountText(r.amount))}${row('Still moving', r.moving)}${row('Road', r.road === 'No' ? 'Not blocked' : r.road)}${row('Damage', r.damage)}${row('Notes', r.notes)}
     ${r.news ? `<div><dt>Source</dt><dd><a href="${esc(r.news)}" rel="noopener nofollow" target="_blank">${esc(new URL(r.news).hostname)}</a></dd></div>` : ''}</dl>
-    ${r.sample ? '' : '<button type="button" class="plain" id="remove">Remove my test report</button>'}`;
+    ${LIVE ? problemForm : r.sample ? '' : '<button type="button" class="plain" id="remove">Remove my test report</button>'}`;
 }
 
 // A landslide from the USGS inventory. It was mapped by someone else, so it has no status, score or report details.
@@ -159,7 +166,9 @@ panel.addEventListener('click', e => {
   } else if (b.dataset.id) select(b.dataset.id);
   else if (b.id === 'to-list') select(null);
   else if (b.id === 'reset') { GROUPS.forEach(g => filter.groups.add(g.id)); filter.days = filter.status = filter.via = 'all'; drawList(); drawMarkers(); INVENTORY.redraw(); }
-  else if (b.id === 'remove') { mine = mine.filter(r => r.id !== picked); store.set('spot-mine', mine); select(null); }
+  else if (b.id === 'remove') { mine = mine.filter(r => r.id !== picked); keepMine(mine); select(null); }
+  else if (b.id === 'reload') refresh();
+  else if (b.dataset.flag) sendFlag(b);
 });
 panel.addEventListener('change', e => {
   if (e.target.id === 'f-days') filter.days = e.target.value; else if (e.target.id === 'f-status') filter.status = e.target.value; else if (e.target.id === 'f-via') filter.via = e.target.value; else return;
@@ -170,6 +179,26 @@ document.getElementById('whole-us').addEventListener('click', () => map.fitBound
 
 map.on('click', e => { const o = INVENTORY.nearest(e.latlng); if (o) selectOlder(o); });
 
+async function sendFlag(b) {
+  const box = b.closest('details'), say = box.querySelector('[role=status]'), buttons = box.querySelectorAll('button');
+  buttons.forEach(x => { x.disabled = true; }); say.textContent = 'Sending…';
+  try { await sendToReviewer({ flag: picked, reason: b.dataset.flag }); say.textContent = 'Thanks. The reviewer will take a look.'; }
+  catch { say.textContent = 'That didn’t send. Please try again in a few minutes.'; buttons.forEach(x => { x.disabled = false; }); }
+}
+
+// Gets the latest reports. Your own pick up their review, and step aside while they're off the map.
+async function refresh() {
+  try {
+    const sent = new Set(mine.map(m => m.id));
+    published = await loadReports(); loadProblem = false;
+    const now = [...mine, ...away].map(m => published.find(r => r.id === m.id) || (sent.has(m.id) || m.off ? { ...m, off: true } : m));
+    mine = now.filter(r => !r.off); away = now.filter(r => r.off); keepMine(mine);
+  } catch { loadProblem = true; }
+  drawMarkers(); if (!picked) drawList();
+}
+
 narrow.matches ? map.setView([41, -114], 4) : map.setView([41.8, -109], 5);
+if (LIVE) document.querySelector('.notice').innerHTML = '<strong>Trial.</strong> Reports here are really sent and show on this trial map. Please only add real landslides.';
 drawMarkers(); drawList();
+if (LIVE) refresh();
 INVENTORY.load();
