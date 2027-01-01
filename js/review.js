@@ -53,7 +53,18 @@
     main.innerHTML = `<div class="queue"><h2 tabindex="-1">Review reports</h2><p role="status">${esc(note)}</p>
       <div class="chips" role="group" aria-label="Which reports to show"><button type="button" data-tab="waiting" aria-pressed="${tab === 'waiting'}">Waiting <b>${waiting.length}</b></button><button type="button" data-tab="done" aria-pressed="${tab === 'done'}">Decided <b>${done.length}</b></button><button type="button" class="link" id="refresh">Check for new ones</button></div>
       ${rows.length ? '' : `<p class="empty">${tab === 'waiting' ? 'Nothing to review right now.' : 'No decisions yet.'}</p>`}
-      <ul class="cards">${rows.map(r => `<li><button type="button" data-open="${r.id}"><span class="thumb">${sketch(r.type)}</span><span><strong>${typeOf(r.type).name}</strong><span>${esc(placeOf(r))}</span><span>${when(r)}</span><span class="tags">${r.status === 'unverified' ? '' : `<span class="tag src">${STATUS[r.status]}</span>`}${r.private.hurt ? '<span class="tag alarm">Someone may be hurt</span>' : ''}${r.flags.length ? `<span class="tag alarm">${r.flags.length} ${r.flags.length === 1 ? 'problem' : 'problems'} reported</span>` : ''}${r.via === 'news' ? '<span class="tag src">From the news</span>' : ''}${r.private.photo_path ? '<span class="tag src">Photo</span>' : ''}${r.private.notes ? '<span class="tag src">Notes</span>' : ''}</span></span></button></li>`).join('')}</ul></div>`;
+      <ul class="cards">${rows.map(r => `<li><button type="button" data-open="${r.id}"><span class="thumb">${sketch(r.type)}</span><span><strong>${typeOf(r.type).name}</strong><span>${esc(placeOf(r))}</span><span>${when(r)}</span><span class="tags">${r.status === 'unverified' ? '' : `<span class="tag src">${STATUS[r.status]}</span>`}${r.private.hurt ? '<span class="tag alarm">Someone may be hurt</span>' : ''}${r.flags.length ? `<span class="tag alarm">${r.flags.length} ${r.flags.length === 1 ? 'problem' : 'problems'} reported</span>` : ''}${r.via === 'news' ? '<span class="tag src">From the news</span>' : ''}${r.private.photo_path ? '<span class="tag src">Photo</span>' : ''}${r.private.notes ? '<span class="tag src">Notes</span>' : ''}</span></span></button></li>`).join('')}</ul>
+      <div class="decide backup"><h3>Backup</h3><p class="small">Saves every report and photo to this computer. It has exact locations, so keep it somewhere private.</p><button type="button" class="plain" id="backup">Download a backup</button><p role="status"></p><p role="alert"></p></div></div>`;
+  }
+  async function saveBackup(box) {
+    const say = t => { box.querySelector('[role=status]').textContent = t; };
+    say('Collecting the reports…');
+    try {
+      const b = await ask(sb.rpc('backup'));
+      const { zip, lost } = await makeBackup(b, async path => new Uint8Array(await (await ask(sb.storage.from('incoming').download(path))).arrayBuffer()), say);
+      const a = document.createElement('a'), url = URL.createObjectURL(zip); a.href = url; a.download = `slidespot-backup-${daysAgo(0)}.zip`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      say(`Downloaded ${b.reports.length} ${b.reports.length === 1 ? 'report' : 'reports'}.${lost ? ` ${lost} ${lost === 1 ? 'photo' : 'photos'} couldn’t be saved. Try again in a few minutes.` : ''}`);
+    } catch (e) { say(''); throw e; }
   }
 
   // ---------- One report ----------
@@ -151,6 +162,7 @@
     else if (b.id === 'join') decide(box, () => ask(sb.rpc('set_report_aside', { rid: r.id, same_as: val('same') })), 'Joined with the other report. You can undo this under Decided.');
     else if (b.id === 'reopen') decide(box, async () => { await unpublish(r); await ask(sb.rpc('reopen_report', { rid: r.id })); }, 'It’s back in the waiting list.');
     else if (b.id === 'email') showEmail(b, r);
+    else if (b.id === 'backup') attempt(box, () => saveBackup(box));
   });
   main.addEventListener('change', e => {
     // If you correct an answer, it can't also count as right.
