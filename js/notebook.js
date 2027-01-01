@@ -38,17 +38,19 @@ document.getElementById('book').addEventListener('click', e => {
   const y = scrollY; drawBook(); scrollTo(0, y);
   document.querySelector('span' in b.dataset ? `#book [data-span="${b.dataset.span}"]` : '#book [data-next], #book [data-again], #book [data-guess]')?.focus({ preventScroll: true });
 });
-const PAGES = { map: document.querySelector('main'), book: document.getElementById('book'), about: document.getElementById('about') };
+const PAGES = { map: document.querySelector('main'), book: document.getElementById('book'), about: document.getElementById('about'), privacy: document.getElementById('privacy') };
 function showPage(page) {
   for (const [id, el] of Object.entries(PAGES)) {
     el.hidden = id !== page;
     const tab = document.getElementById('tab-' + id);
+    if (!tab) continue; // the privacy page opens from the footer, the About page and the form
     id === page ? tab.setAttribute('aria-current', 'page') : tab.removeAttribute('aria-current');
   }
   scrollTo(0, 0);
   if (page === 'book') drawBook(); else if (page === 'map') map.invalidateSize();
 }
-for (const id in PAGES) document.getElementById('tab-' + id).addEventListener('click', () => showPage(id));
+for (const id in PAGES) document.getElementById('tab-' + id)?.addEventListener('click', () => showPage(id));
+document.addEventListener('click', e => { if (e.target.closest('[data-privacy]')) { document.getElementById('form').close(); showPage('privacy'); PAGES.privacy.scrollTop = 0; PAGES.privacy.querySelector('h2').focus({ preventScroll: true }); } });
 document.getElementById('foot-about').addEventListener('click', () => showPage('about'));
 document.getElementById('report').addEventListener('click', e => { if (e.target.closest('[data-see]')) showPage('map'); }, true);
 document.querySelectorAll('[data-mascot]').forEach(el => { el.innerHTML = mascot(el.dataset.mascot, el.dataset.alt); });

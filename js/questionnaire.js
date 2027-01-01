@@ -75,7 +75,7 @@
     extra: { html: () => title('Anything to add?', 'All of this is optional.') +
         `<div class="photo" id="photo-box"></div>
         <label for="news">Link to a news story<input type="url" id="news" name="news" inputmode="url" placeholder="https://" value="${esc(draft.news)}"></label>
-        <label for="notes">Notes<textarea id="notes" name="notes" rows="3" maxlength="600" placeholder="What you saw or heard">${esc(draft.notes)}</textarea><small>Notes are public. Please leave out names and addresses.</small></label>` + emailBoxes(),
+        <label for="notes">Notes<textarea id="notes" name="notes" rows="3" maxlength="600" placeholder="What you saw or heard">${esc(draft.notes)}</textarea><small>Notes can be made public. Please leave out names and addresses.</small></label>` + emailBoxes(),
       ready: drawPhoto,
       check: () => (draft.news && linkProblem()) || emailProblem() },
 
@@ -93,7 +93,7 @@
         const shut = (draft.county ? '' : row('Exact spot', `${draft.lat.toFixed(5)}, ${draft.lon.toFixed(5)}`, 'where')) + (news() ? row('Screenshot', draft.photo ? 'Yes' : '', extra) : row('Someone hurt', draft.hurt ? 'Possibly' : 'Not reported', 'damage') + (draft.email && draft.follow === 'Yes' ? row('Email', draft.email, extra) : ''));
         const email = news() ? emailBoxes() : draft.email && draft.follow !== 'Yes' ? '<p class="small">Your email is used only to track your score, and no one can see it.</p>' : '';
         return title('Does this look right?') + `<div class="review"><section><h3>Everyone will see</h3><dl>${open}</dl></section>${shut ? `<section class="private"><h3>Only the reviewer will see</h3><dl>${shut}</dl></section>` : ''}</div>${email}
-        ${LIVE ? `<div class="extra-box" aria-hidden="true"><label>Website<input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label></div><p class="small">Your report shows on the map right away. ${news() ? 'The link shows' : 'Notes, links and photos show'} once the reviewer has checked ${news() ? 'it' : 'them'}.</p>`
+        ${LIVE ? `<div class="extra-box" aria-hidden="true"><label>Website<input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label></div><p class="small">Your report shows on the map right away. ${news() ? 'The link shows' : 'Notes, links and photos show'} once the reviewer has checked ${news() ? 'it' : 'them'}. <button type="button" class="link" data-privacy>How we handle your information</button></p>`
           : '<p class="small">In this prototype nothing is sent. Your test report shows only in this browser tab.</p>'}`;
       },
       check: () => news() ? emailProblem() : '' }
