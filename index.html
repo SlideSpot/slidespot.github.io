@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SlideSpot</title>
+<meta name="claude:search" content="SlideSpot: a clickable prototype, in burgundy, black and white with lime accents, of a citizen science landslide reporting site for the United States. A relief map shows made-up sample reports, and a step-by-step questionnaire with sketches of slide types walks a person through adding one they saw in person or in the news. Similar in spirit to earthquake felt-report forms. Nothing entered is sent anywhere.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Architects+Daughter&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/brand.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#fff" stroke-width="2.400" stroke-linejoin="round"><path d="M4 5H29L18.500 38H4Z" fill="#fff"/><path d="M4 16H25.500L22 27H4Z" fill="#1f1a1b"/><path d="M4 27H22L18.500 38H4Z" fill="#c9ec3f"/><path d="M34 11H44V44H23.500Z" fill="#fff"/><path d="M30.500 22H44V33H27Z" fill="#1f1a1b"/><path d="M27 33H44V44H23.500Z" fill="#c9ec3f"/></g></svg>
+    <div><h1>SlideSpot</h1><p>Spot a landslide. Help map it.</p></div>
+  </div>
+  <button class="go" id="open-report" type="button">Report a landslide</button>
+</header>
+<svg class="strata" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H700L690 4H0Z" fill="#1f1a1b"/><path d="M0 4H690L675 10H0Z" fill="#c9ec3f"/><path d="M0 10H675L665 14H0Z" fill="#1f1a1b"/><path d="M695 6H1000V10H685Z" fill="#1f1a1b"/><path d="M685 10H1000V14H675Z" fill="#c9ec3f"/></svg>
+<p class="notice"><strong>Prototype.</strong> Reports are made-up samples, and nothing you enter is sent. The older landslides are real, from USGS.</p>
+<nav aria-label="Pages"><button type="button" id="tab-map" aria-current="page">Map</button><button type="button" id="tab-book">My notebook</button><button type="button" id="tab-about">About</button></nav>
+<main>
+  <section class="mapwrap" aria-label="Map of reports">
+    <div id="map"></div>
+    <div class="finder" data-finder="main">
+      <label class="vh" for="find-main">Find a town or state</label>
+      <input id="find-main" type="search" placeholder="Find a town or state" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="hits-main">
+      <ul id="hits-main" role="listbox" hidden></ul>
+    </div>
+    <button id="whole-us" class="mapbtn" type="button">Whole US</button>
+    <button id="inv-toggle" class="mapbtn" type="button" aria-pressed="true" hidden><i aria-hidden="true"></i>Older landslides</button>
+  </section>
+  <aside id="panel" aria-label="Reports"></aside>
+</main>
+<section id="book" hidden></section>
+<section id="about" hidden><div class="page">
+  <h2>About SlideSpot</h2>
+  <p class="lead">SlideSpot maps landslides across the US with help from the people who notice them. Anyone can add one, and you don’t need to be an expert.</p>
+  <ol class="how">
+    <li><strong>Spot one</strong>See a slide from a safe distance, or come across one in the news.</li>
+    <li><strong>Report it</strong>Answer a few quick questions. No account needed.</li>
+    <li><strong>See it on the map</strong>Your report shows up right away as unverified, until someone reviews it.</li>
+  </ol>
+  <h2>Who runs SlideSpot</h2>
+  <p>Rocky and Silt do. They’ve both been moved by a landslide, and they’d like to know about yours.</p>
+  <div class="crew">
+    <figure><div data-mascot="rocky" data-alt="Rocky, a frowning boulder in a crooked yellow hard hat, holding a clipboard beside a trail sign"></div><figcaption><strong>Rocky</strong>A boulder who can’t believe gravity just pushed him onto a hiking trail. He’s writing it up.</figcaption></figure>
+    <figure><div data-mascot="silt" data-alt="Silt, a tired lump of mud in the rain, holding a tiny inside-out umbrella"></div><figcaption><strong>Silt</strong>A clod of soil who has been washed down a perfectly good hillside. Again.</figcaption></figure>
+  </div>
+  <h2>What we share</h2>
+  <p>The public map shows a rounded location, within about a mile. Exact spots stay with the reviewer, and hidden location data is removed from photos. Email is optional, and only used to track your score unless you say we can contact you.</p>
+  <h2>Older landslides</h2>
+  <p>The older landslides on the map come from <a href="https://doi.org/10.5066/P14AJF8I">Landslide Inventories across the United States</a>, version 3.0 (Belair and others, 2025), published by the US Geological Survey. It gathers maps made by USGS, state surveys and researchers. We sorted its types into our groups, and left out entries that aren’t landslides, such as fans, gullies and snow avalanches.</p>
+  <h2 id="contact">Contact us</h2>
+  <p>Our email address is coming soon.</p>
+</div></section>
+<footer><strong>In danger?</strong> Leave the area and call 911. This site isn’t monitored for emergencies. <button type="button" id="foot-about">About and contact</button></footer>
+
+<dialog id="form" aria-labelledby="step-title">
+  <form id="report" novalidate>
+    <div class="top">
+      <div class="scale" id="bar" aria-hidden="true"></div>
+      <span id="count"></span>
+      <button type="button" id="close" aria-label="Close and keep my answers">Close</button>
+    </div>
+    <div id="step"></div>
+    <div class="nav"><button type="button" id="back" class="plain">Back</button><p id="error" role="alert"></p><button type="submit" id="next" class="go">Next</button></div>
+  </form>
+</dialog>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/exifr.umd.js"></script>
+<script src="data/us-boundaries.js"></script>
+<script src="data/us-places.js"></script>
+<script src="js/sketches.js"></script>
+<script src="js/mascots.js"></script>
+<script src="js/geo.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/map.js"></script>
+<script src="js/badges.js"></script>
+<script src="js/notebook.js"></script>
+<script src="js/questionnaire.js"></script>
+</body>
+</html>
