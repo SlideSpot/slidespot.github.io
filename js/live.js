@@ -8,12 +8,15 @@ const DB = {
 let published = [], loadProblem = false;
 
 // Turns a database row into the same shape as the sample reports.
+// The database only checks that a county is five digits, so one that doesn't exist is caught here. It mustn't break the map for everyone.
+const canPlace = r => r.county_only ? !!countyOf(r.county_only) : r.lat != null;
+const webLink = u => { try { return /^https?:$/.test(new URL(u).protocol) ? u : ''; } catch { return ''; } };
 function fromRow(r) {
   const c = r.county_only && countyOf(r.county_only), pub = c ? middleOf(c.shape) : { lat: r.lat, lon: r.lon };
   return {
     id: r.id, live: true, via: r.via, type: r.type, date: r.happened, sure: r.sure, part: r.day_part, time: (r.clock_time || '').slice(0, 5), added: dayString(new Date(r.added)),
-    county: r.county_only || '', inCounty: r.in_county || '', rain: r.rain, also: r.also, damage: r.damage, amount: r.amount, moving: r.moving, road: r.road, source: r.source,
-    notes: r.notes || '', news: r.news || '', photo: r.photo ? `${DB.url}/storage/v1/object/public/photos/${encodeURIComponent(r.photo)}` : '',
+    county: r.county_only || '', inCounty: countyOf(r.in_county) ? r.in_county : '', rain: r.rain, also: r.also, damage: r.damage, amount: r.amount, moving: r.moving, road: r.road, source: r.source,
+    notes: r.notes || '', news: webLink(r.news), photo: r.photo ? `${DB.url}/storage/v1/object/public/photos/${encodeURIComponent(r.photo)}` : '',
     reviewed: r.status === 'reviewed', confirmed: r.confirmed, pub, place: c ? `Somewhere in ${c.label}` : placeName(pub.lat, pub.lon)
   };
 }
@@ -24,7 +27,7 @@ async function loadReports() {
     const res = await fetch(`${DB.url}/rest/v1/reports?select=*&order=added.desc,id&limit=${page}&offset=${from}`, { headers: { apikey: DB.key } });
     if (!res.ok) throw new Error('Reports didn’t load');
     const some = await res.json(); rows.push(...some);
-    if (some.length < page) return rows.map(fromRow);
+    if (some.length < page) return rows.filter(canPlace).map(fromRow);
   }
 }
 

@@ -86,7 +86,7 @@
     main.querySelector('h2').focus({ preventScroll: true }); scrollTo(0, 0);
     drawPin(r, !isDone); if (p.photo_path) showPhoto(r);
   }
-  const at = r => r.private.lat != null ? { lat: r.private.lat, lon: r.private.lon } : middleOf(countyOf(r.county_only).shape);
+  const at = r => { const c = countyOf(r.county_only); return r.private.lat != null ? { lat: r.private.lat, lon: r.private.lon } : c ? middleOf(c.shape) : { lat: 39.8, lon: -98.6 }; };
   const milesApart = (o, r) => { const a = at(r); return milesBetween(o.pub.lat, o.pub.lon, a.lat, a.lon); };
 
   function drawPin(r, canMove) {
@@ -102,6 +102,7 @@
       const ok = document.getElementById('ok-place'); if (ok) ok.checked = false; // the place they gave wasn't right
     };
     if (p.lat != null) { pinMap.setView([p.lat, p.lon], 11); place(p.lat, p.lon); }
+    else if (!countyOf(r.county_only)) { pinMap.setView([39.8, -98.6], 3); spot.textContent = 'They gave a county that doesn’t exist, so this isn’t on the map.'; }
     else { const shape = L.geoJSON(countyOf(r.county_only).shape, { interactive: false, style: { color: '#8a1538', weight: 3, fillOpacity: .15 } }).addTo(pinMap); pinMap.fitBounds(shape.getBounds().pad(.1)); spot.textContent = `They only gave the county: ${countyOf(r.county_only).label}.`; }
     if (canMove) pinMap.on('click', e => move(e.latlng.lat, e.latlng.lng));
   }
@@ -123,6 +124,10 @@
     if (val('date') !== r.happened) changes.happened = val('date');
     if (val('amount') !== r.amount) changes.amount = val('amount');
     if (r.moved) Object.assign(changes, r.moved);
+    else if (r.private.lat != null) { // the county score goes by the pin, whatever county was sent with it
+      const c = countyAt(r.private.lat, r.private.lon)?.id || '';
+      if (c && c !== r.in_county) changes.inCounty = c;
+    } else if (!countyOf(r.county_only)) throw new Error('Tap the map to add a place first, or hide this report.');
     if (on('show-photo')) {
       if (!r.blob) throw new Error('The photo hasn’t loaded yet, so it can’t be shown.');
       const { error } = await sb.storage.from('photos').upload(r.private.photo_path, r.blob, { contentType: 'image/jpeg' });
