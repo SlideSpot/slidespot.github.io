@@ -38,7 +38,7 @@ document.getElementById('book').addEventListener('click', e => {
   const y = scrollY; drawBook(); scrollTo(0, y);
   document.querySelector('span' in b.dataset ? `#book [data-span="${b.dataset.span}"]` : '#book [data-next], #book [data-again], #book [data-guess]')?.focus({ preventScroll: true });
 });
-const PAGES = { map: document.querySelector('main'), book: document.getElementById('book'), about: document.getElementById('about'), privacy: document.getElementById('privacy') };
+const PAGES = { map: document.querySelector('main'), book: document.getElementById('book'), why: document.getElementById('why'), about: document.getElementById('about'), privacy: document.getElementById('privacy') };
 function showPage(page) {
   for (const [id, el] of Object.entries(PAGES)) {
     el.hidden = id !== page;
@@ -51,6 +51,7 @@ function showPage(page) {
 }
 for (const id in PAGES) document.getElementById('tab-' + id)?.addEventListener('click', () => showPage(id));
 document.addEventListener('click', e => { if (e.target.closest('[data-privacy]')) { document.getElementById('form').close(); showPage('privacy'); PAGES.privacy.scrollTop = 0; PAGES.privacy.querySelector('h2').focus({ preventScroll: true }); } });
+document.querySelector('[data-report]').addEventListener('click', () => document.getElementById('open-report').click());
 document.getElementById('foot-about').addEventListener('click', () => showPage('about'));
 document.getElementById('report').addEventListener('click', e => { if (e.target.closest('[data-see]')) showPage('map'); }, true);
 document.querySelectorAll('[data-mascot]').forEach(el => { el.innerHTML = mascot(el.dataset.mascot, el.dataset.alt); });

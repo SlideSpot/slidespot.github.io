@@ -24,7 +24,7 @@
 </header>
 <svg class="strata" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H700L690 4H0Z" fill="#1f1a1b"/><path d="M0 4H690L675 10H0Z" fill="#c9ec3f"/><path d="M0 10H675L665 14H0Z" fill="#1f1a1b"/><path d="M695 6H1000V10H685Z" fill="#1f1a1b"/><path d="M685 10H1000V14H675Z" fill="#c9ec3f"/></svg>
 <p class="notice"><strong>Prototype.</strong> Reports are made-up samples, and nothing you enter is sent. The older landslides are real, from USGS.</p>
-<nav aria-label="Pages"><button type="button" id="tab-map" aria-current="page">Map</button><button type="button" id="tab-book">My notebook</button><button type="button" id="tab-about">About</button></nav>
+<nav aria-label="Pages"><button type="button" id="tab-map" aria-current="page">Map</button><button type="button" id="tab-book">My notebook</button><button type="button" id="tab-why">Why report?</button><button type="button" id="tab-about">About</button></nav>
 <main>
   <section class="mapwrap" aria-label="Map of reports">
     <div id="map"></div>
@@ -39,6 +39,51 @@
   <aside id="panel" aria-label="Reports"></aside>
 </main>
 <section id="book" hidden></section>
+<section id="why" hidden><div class="page">
+  <h2 tabindex="-1">Why citizen science?</h2>
+  <p class="lead">Nobody can watch every hillside. People who live, drive and hike nearby are often the first to see that one has moved, and what they noticed can fill a gap in the record.</p>
+  <ul class="how facts">
+    <li><strong>25 to 50</strong>people are killed by landslides in the US in an average year.<sup><a href="#why-1" aria-label="Source 1">1</a></sup></li>
+    <li><strong>Nearly 44%</strong>of the US could have a landslide.<sup><a href="#why-2" aria-label="Source 2">2</a></sup></li>
+    <li><strong>1 in 5</strong>entries in the national landslide inventory has a date. For the rest, there’s no record of when it happened.<sup><a href="#why-3" aria-label="Source 3">3</a></sup></li>
+  </ul>
+  <h2>Why people care about landslides</h2>
+  <p>Landslides bury roads, break pipes and wreck homes. Heavy rain, earthquakes, wildfire and digging into a slope can all set the stage for one. Knowing where and when the ground has moved before helps people decide where to build, which roads to keep an eye on, and when to warn a town.</p>
+  <h2>What’s missing from the map</h2>
+  <p>Landslides have no worldwide monitoring system, the way earthquakes do.<sup><a href="#why-4" aria-label="Source 4">4</a></sup> Records are pieced together from surveys, satellite images and the news, so small slides and remote ones are easy to miss.</p>
+  <figure class="gap">
+    <svg viewBox="0 0 1440 880" role="img" aria-label="Map of recorded landslides around the Ohio River. West Virginia is crowded with dots, and they stop at the state line. Ohio is almost empty."><image href="data/gap-map.webp" width="1440" height="880"/><g><text x="500" y="230">Ohio</text><text x="250" y="640">Kentucky</text><text x="1130" y="450">West Virginia</text></g></svg>
+    <figcaption><strong>The hills don’t stop at the state line. The records do.</strong>Each dot is a landslide in the national inventory.<sup><a href="#why-3" aria-label="Source 3">3</a></sup> West Virginia’s have been mapped in detail. Ohio’s haven’t been added the same way.</figcaption>
+  </figure>
+  <h2>What your answers add</h2>
+  <dl class="adds">
+    <div><dt>Where</dt><dd>Past landslides are used to build and test maps of where the next ones are more likely.</dd></div>
+    <div><dt>When</dt><dd>A date can be matched with rain records to work out how much rain it took. Warnings are built on that, and dates that are off by more than a day can lead to false alarms.<sup><a href="#why-5" aria-label="Source 5">5</a></sup></dd></div>
+    <div><dt>What kind</dt><dd>Falling rock, sliding ground and flowing mud move in different ways, so they threaten different places and need different fixes.</dd></div>
+    <div><dt>How big</dt><dd>Small slides rarely make the news. Yours may be the only record of one.</dd></div>
+    <div><dt>A photo</dt><dd>It helps a reviewer check the type and size, and it shows the slope before anyone cleans it up.</dd></div>
+  </dl>
+  <h2>It has worked before</h2>
+  <p>In the first 13 months of NASA’s Landslide Reporter project, 49 volunteers added 162 landslides, using what they saw and news in 11 languages. Many were in places where NASA’s own catalog had few entries.<sup><a href="#why-6" aria-label="Source 6">6</a></sup></p>
+  <p>For earthquakes, the US Geological Survey asks “Did You Feel It?” Scientists use the answers to map how hard the ground shook, which helps most where there are few instruments.<sup><a href="#why-7" aria-label="Source 7">7</a></sup></p>
+  <h2>What a report can’t do</h2>
+  <ul class="limits">
+    <li><strong>An empty spot isn’t a safe spot.</strong> Reports gather where there are people and roads, so a blank area may only mean nobody has reported there.</li>
+    <li><strong>It isn’t a warning or an official record.</strong> SlideSpot is a public map. Reports aren’t passed on to emergency services or any agency.</li>
+    <li><strong>It’s never worth getting closer.</strong> Slopes can move again. Report from a safe distance, or later from home.</li>
+  </ul>
+  <div class="ask"><p><strong>Seen one?</strong> In person or in the news both count, and “not sure” is a fine answer.</p><button type="button" class="go" data-report>Report a landslide</button></div>
+  <h2>Sources</h2>
+  <ol class="sources">
+    <li id="why-1">US Geological Survey, <a href="https://www.usgs.gov/faqs/how-many-deaths-result-landslides-each-year">How many deaths result from landslides each year?</a></li>
+    <li id="why-2">US Geological Survey, <a href="https://www.usgs.gov/news/national-news-release/new-usgs-map-shows-where-landslides-are-most-likely-occur-us">New USGS map shows where landslides are most likely to occur in US</a></li>
+    <li id="why-3">Belair and others, 2025, <a href="https://doi.org/10.5066/P14AJF8I">Landslide Inventories across the United States, version 3.0</a>. We counted the dates and drew the map. The gaps at state lines are described in Mirus and others, 2020, <a href="https://doi.org/10.1007/s10346-020-01424-4">Landslides across the USA</a>.</li>
+    <li id="why-4">Juang and others, 2019, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6608936/">Using citizen science to expand the global map of landslides</a></li>
+    <li id="why-5">Peres and others, 2018, <a href="https://doi.org/10.5194/nhess-18-633-2018">Influence of uncertain identification of triggering rainfall on the assessment of landslide early warning thresholds</a></li>
+    <li id="why-6">NASA Earth Observatory, <a href="https://science.nasa.gov/earth/earth-observatory/citizen-scientists-find-undocumented-landslides-145299/">Citizen scientists find undocumented landslides</a></li>
+    <li id="why-7">US Geological Survey, <a href="https://earthquake.usgs.gov/data/dyfi/background.php">Did You Feel It? background</a></li>
+  </ol>
+</div></section>
 <section id="about" hidden><div class="page">
   <h2>About SlideSpot</h2>
   <p class="lead">SlideSpot maps landslides across the US with help from the people who notice them. Anyone can add one, and you don’t need to be an expert.</p>
