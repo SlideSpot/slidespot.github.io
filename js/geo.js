@@ -72,19 +72,40 @@ const dayFrom = s => { const [y, m, d] = s.split('-').map(Number); return new Da
 const niceDay = s => dayFrom(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const niceTime = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
 
+// Places too small for US_PLACES (from the USGS list of place names), loaded one first letter at a time when someone searches.
+const SMALL_PLACES = {}, placeFiles = {};
+const loadSmallPlaces = c => placeFiles[c] ||= new Promise(done => {
+  const s = document.createElement('script');
+  s.src = `data/small-places/${c}.js`; s.onload = done;
+  s.onerror = () => { delete placeFiles[c]; SMALL_PLACES[c] ||= []; done(); setTimeout(() => { if (!SMALL_PLACES[c].length) delete SMALL_PLACES[c]; }, 3000); };
+  document.head.append(s);
+});
+const STATE_NAMES = Object.fromEntries(STATES.map(s => [FIPS[s.id], s.properties.name]));
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f.,'’ʻ]/g, '').toLowerCase().replace(/\s+/g, ' ');
+// Matches "big sur", "Big Sur, CA" and "big sur california".
+const placesLike = (list, q) => {
+  list.plainNames ||= list.map(p => plain(p[0]));
+  return list.filter((p, i) => list.plainNames[i].startsWith(q) || (q.startsWith(list.plainNames[i] + ' ') && [p[1], STATE_NAMES[p[1]] || ''].some(st => `${list.plainNames[i]} ${st.toLowerCase()}`.startsWith(q))));
+};
+
 // A town and state search box. onPick gets {lat, lon, zoom} or {bounds}. With counties on, it can also get {county}.
 function setUpFinder(box, onPick, counties = false) {
   const input = box.querySelector('input'), list = box.querySelector('ul');
   let hits = [], active = 0;
   const show = () => {
-    const q = input.value.trim().toLowerCase().replace(/\s*,\s*/, ', ');
+    const q = plain(input.value.trim()), c = /^[a-z]/.test(q) && q.length > 1 ? q[0] : '', looking = c && !SMALL_PLACES[c];
+    if (looking) loadSmallPlaces(c).then(() => { if (!list.hidden) show(); });
+    const towns = q.length < 2 ? [] : placesLike(US_PLACES, q).slice(0, 6);
+    const small = q.length < 2 || !SMALL_PLACES[c] ? [] : placesLike(SMALL_PLACES[c], q).sort((a, b) => a[0].length - b[0].length).slice(0, Math.max(3, 6 - towns.length));
     hits = q.length < 2 ? [] : [
-      ...STATES.filter(s => s.properties.name.toLowerCase().startsWith(q)).slice(0, 2).map(s => ({ label: s.properties.name, bounds: s })),
-      ...(counties ? COUNTIES.filter(c => c.label.toLowerCase().startsWith(q)).slice(0, 4).map(c => ({ label: c.label, county: c.id })) : []),
-      ...US_PLACES.filter(p => `${p[0]}, ${p[1]}`.toLowerCase().startsWith(q)).slice(0, 6).map(p => ({ label: `${p[0]}, ${p[1]}`, lat: p[2], lon: p[3], zoom: 10 }))
+      ...STATES.filter(s => plain(s.properties.name).startsWith(q)).slice(0, 2).map(s => ({ label: s.properties.name, bounds: s })),
+      ...(counties ? COUNTIES.filter(c => plain(c.label).startsWith(q)).slice(0, 4).map(c => ({ label: c.label, county: c.id })) : []),
+      ...towns.map(p => ({ label: `${p[0]}, ${p[1]}`, lat: p[2], lon: p[3], zoom: 10 })),
+      // Small places share names, so their county is shown too.
+      ...small.map(p => ({ label: `${p[0]}, ${p[1]}`, note: countyAt(p[2], p[3])?.label.replace(/, ..$/, ''), lat: p[2], lon: p[3], zoom: 12 }))
     ];
     active = 0;
-    list.innerHTML = hits.map((h, i) => `<li role="option" id="${list.id}-${i}" aria-selected="${i === active}" data-i="${i}">${esc(h.label)}</li>`).join('') || (q.length < 2 ? '' : `<li class="none">${counties ? 'No town, county or state by that name' : 'No town or state by that name'}</li>`);
+    list.innerHTML = hits.map((h, i) => `<li role="option" id="${list.id}-${i}" aria-selected="${i === active}" data-i="${i}">${esc(h.label)}${h.note ? ` <small>${esc(h.note)}</small>` : ''}</li>`).join('') || (q.length < 2 ? '' : `<li class="none">${looking ? 'Looking…' : `No ${counties ? 'town, county' : 'town'} or state by that name. Try a nearby town, or move the map to the spot.`}</li>`);
     list.hidden = q.length < 2;
     input.setAttribute('aria-expanded', !list.hidden);
     hits.length ? input.setAttribute('aria-activedescendant', `${list.id}-0`) : input.removeAttribute('aria-activedescendant');
