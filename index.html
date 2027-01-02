@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>SlideSpot</title>
-<meta name="claude:search" content="SlideSpot: a clickable prototype, in burgundy, black and white with lime accents, of a citizen science landslide reporting site for the United States. A relief map shows made-up sample reports, and a step-by-step questionnaire with sketches of slide types walks a person through adding one they saw in person or in the news. Similar in spirit to earthquake felt-report forms. Nothing entered is sent anywhere.">
+<meta name="claude:search" content="SlideSpot: a trial version, in burgundy, black and white with lime accents, of a citizen science landslide reporting site for the United States. A relief map shows reports people have sent, and a step-by-step questionnaire with sketches of slide types walks a person through adding one they saw in person or in the news. Similar in spirit to earthquake felt-report forms. Reports are saved and show on the map as unverified until a reviewer checks them.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Architects+Daughter&display=swap">
 <link rel="stylesheet" href="vendor/leaflet.css">
@@ -23,7 +23,7 @@
   <button class="go" id="open-report" type="button">Report a landslide</button>
 </header>
 <svg class="strata" viewBox="0 0 1000 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H680L690 4H0Z" fill="#1f1a1b"/><path d="M0 4H690L705 10H0Z" fill="#c9ec3f"/><path d="M0 10H705L715 14H0Z" fill="#1f1a1b"/><path d="M700 6H1000V10H710Z" fill="#1f1a1b"/><path d="M710 10H1000V14H720Z" fill="#c9ec3f"/></svg>
-<p class="notice"><strong>Prototype.</strong> Reports are made-up samples, and nothing you enter is sent. The older landslides are real, from USGS.</p>
+<p class="notice"><strong>Trial version.</strong> Reports are real and show on the map right away, before they’ve been checked. Please only add real landslides.</p>
 <nav aria-label="Pages"><button type="button" id="tab-map" aria-current="page">Map</button><button type="button" id="tab-book">My notebook</button><button type="button" id="tab-why">Why report?</button><button type="button" id="tab-about">About</button></nav>
 <main>
   <section class="mapwrap" aria-label="Map of reports">
@@ -102,8 +102,8 @@
   <p>The public map shows a rounded location, within about a mile. Exact spots stay with the reviewer, and hidden location data is removed from photos. Email is optional, and only used to track your score unless you say we can contact you. <button type="button" class="link" data-privacy>Read more about privacy</button></p>
   <h2>Older landslides</h2>
   <p>The older landslides on the map come from <a href="https://doi.org/10.5066/P14AJF8I">Landslide Inventories across the United States</a>, version 3.0 (Belair and others, 2025), published by the US Geological Survey. It gathers maps made by USGS, state surveys and researchers. We sorted its types into our groups, and left out entries that aren’t landslides, such as fans, gullies and snow avalanches.</p>
-  <h2 id="contact">Contact us</h2>
-  <p>Our email address is coming soon.</p>
+  <h2 id="contact" tabindex="-1">Contact us</h2>
+  <div id="contact-form"><p>The contact form is coming soon. To fix a report, open it on the map and choose “Report a problem”.</p></div>
 </div></section>
 <section id="privacy" hidden><div class="page">
   <h2 tabindex="-1">Privacy</h2>
@@ -116,19 +116,21 @@
   <p>We remove hidden data from photos, such as where they were taken and on which phone. Please don’t send photos that show people’s faces or license plates.</p>
   <h2>Your email</h2>
   <p>Email is optional. We turn it into a scrambled code that links your reports to your score, and the code can’t be turned back into your address. If you say we can’t contact you, that code is all we keep. If you say we can, we also keep your email, encrypted, and reviewers can open it to ask about your report. We don’t sell or share it.</p>
+  <h2 data-contact-open hidden>Messages to us</h2>
+  <p data-contact-open hidden>The contact form sends your message, and your name and email if you add them, to our private inbox. We don’t keep a copy on this site or add you to any list. We use your email only to reply.</p>
   <h2>On your device</h2>
   <p>Your browser remembers a report you’re partway through until you close the tab, and keeps a list of the reports you’ve sent so it can show your score. Clearing this site’s data in your browser removes both. We don’t use ads or tracking cookies.</p>
   <h2>Stopping spam</h2>
-  <p>We turn your internet address into a scrambled code to limit how many reports one person can send. Codes from reports are cleared after about two days. If you report a problem with someone’s report, that code stays with it, so each person counts once.</p>
+  <p>We turn your internet address into a scrambled code to limit how many reports and messages one person can send. Codes from reports and messages are cleared after about two days. If you report a problem with someone’s report, that code stays with it, so each person counts once.</p>
   <h2>Services we use</h2>
-  <p>Reports are stored in the US with Supabase. GitHub hosts this site, Google provides the fonts, and the US Geological Survey provides the close-up map. Like any website, they can see your internet address when your browser connects to them.</p>
+  <p>Reports are stored in the US with Supabase.<span data-contact-open hidden> Resend delivers messages from the contact form.</span> GitHub hosts this site, Google provides the fonts, and the US Geological Survey provides the close-up map. Like any website, they can see your internet address when your browser connects to them.</p>
   <h2>Children</h2>
   <p>If you’re under 13, please ask an adult to send the report for you.</p>
   <h2>Fixing or removing a report</h2>
   <p>Open the report on the map and choose “Report a problem”. A reviewer can correct it or take it off the map.</p>
-  <p class="small">Last updated December 31, 2026.</p>
+  <p class="small">Last updated January 1, 2027.</p>
 </div></section>
-<footer><strong>In danger?</strong> Leave the area and call 911. This site isn’t monitored for emergencies. <button type="button" id="foot-about">About and contact</button> <button type="button" data-privacy>Privacy</button></footer>
+<footer><strong>In danger?</strong> Leave the area and call 911. This site isn’t monitored for emergencies. <button type="button" id="foot-about">About</button> <button type="button" data-contact>Contact us</button> <button type="button" data-privacy>Privacy</button></footer>
 
 <dialog id="form" aria-labelledby="step-title">
   <form id="report" novalidate>
@@ -157,6 +159,7 @@
 <script src="js/map.js"></script>
 <script src="js/badges.js"></script>
 <script src="js/notebook.js"></script>
+<script src="js/contact.js"></script>
 <script src="js/questionnaire.js"></script>
 </body>
 </html>

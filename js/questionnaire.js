@@ -94,7 +94,7 @@
         const email = news() ? emailBoxes() : draft.email && draft.follow !== 'Yes' ? '<p class="small">Your email is used only to track your score, and no one can see it.</p>' : '';
         return title('Does this look right?') + `<div class="review"><section><h3>Everyone will see</h3><dl>${open}</dl></section>${shut ? `<section class="private"><h3>Only the reviewer will see</h3><dl>${shut}</dl></section>` : ''}</div>${email}
         ${LIVE ? `<div class="extra-box" aria-hidden="true"><label>Website<input type="text" name="website" id="website" tabindex="-1" autocomplete="off"></label></div><p class="small">Your report shows on the map right away. ${news() ? 'The link shows' : 'Notes, links and photos show'} once the reviewer has checked ${news() ? 'it' : 'them'}. <button type="button" class="link" data-privacy>How we handle your information</button></p>`
-          : '<p class="small">In this prototype nothing is sent. Your test report shows only in this browser tab.</p>'}`;
+          : '<p class="small">In this practice version nothing is sent. Your test report shows only in this browser tab.</p>'}`;
       },
       check: () => news() ? emailProblem() : '' }
   };

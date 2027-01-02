@@ -4,7 +4,7 @@ const store = {
   get(k, fallback) { try { return JSON.parse(sessionStorage.getItem(k)) ?? fallback; } catch { return fallback; } },
   set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
 };
-// Your own reports. In the prototype they last as long as the tab. Real ones are remembered on this device, without the private answers.
+// Your own reports. In the practice version they last as long as the tab. Real ones are remembered on this device, without the private answers.
 const mineStore = LIVE ? localStorage : sessionStorage, mineKey = LIVE ? 'slidespot-mine' : 'spot-mine';
 const keepMine = list => { try { mineStore.setItem(mineKey, JSON.stringify([...list, ...away])); return true; } catch { return false; } };
 let mine = [], away = []; // "away" holds your reports that are off the map for now. They don't count toward your score.
@@ -132,7 +132,7 @@ async function refresh() {
 }
 
 narrow.matches ? map.setView([41, -114], 4) : map.setView([41.8, -109], 5);
-if (LIVE) document.querySelector('.notice').innerHTML = '<strong>Trial.</strong> Reports here are really sent and show on this trial map. Please only add real landslides.';
+if (!LIVE) document.querySelector('.notice').innerHTML = '<strong>Practice version.</strong> Reports are made-up samples, and nothing you enter is sent. The older landslides are real, from USGS.';
 drawMarkers(); drawList();
 if (LIVE) refresh();
 INVENTORY.load();

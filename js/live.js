@@ -1,6 +1,6 @@
 // Real reports: reads them from the database and sends new ones to the program that checks them.
-// Until launch this is only used on the trial address (add ?trial to the web address). Everyone else sees the samples.
-const LIVE = new URLSearchParams(location.search).has('trial'); // at launch, change this to: const LIVE = true;
+// Every address uses real reports, including the older ?trial links. Only ?samples shows made-up reports and sends nothing, for practice and for the automatic checks.
+const LIVE = !new URLSearchParams(location.search).has('samples');
 const DB = {
   url: 'https://ohmbdfezvddxwaoxguex.supabase.co',
   key: 'sb_publishable_yb_54JnYSxwFBuBU5n9lOg_Gj3cgXCD' // meant to be public: it can only read what's on the map
@@ -31,13 +31,13 @@ async function loadReports() {
   }
 }
 
-// Sends a report or a flag. Gives back the answer, or an error with a message people can read.
-async function sendToReviewer(body) {
+// Sends a report, a flag or a contact message (say which in what). Gives back the answer, or an error with a message people can read.
+async function sendToReviewer(body, what = 'report') {
   let res;
   try { res = await fetch(`${DB.url}/functions/v1/send-report`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); }
-  catch { throw new Error('Couldn’t connect, so your report hasn’t been sent. Your answers are still here. Try again when you have a signal.'); }
+  catch { throw new Error(`Couldn’t connect, so your ${what} hasn’t been sent. ${what === 'report' ? 'Your answers are' : 'It’s'} still here. Try again when you have a signal.`); }
   const answer = await res.json().catch(() => ({}));
-  if (!res.ok || !answer.ok) throw new Error(answer.error || 'Something went wrong, and your report wasn’t sent. Please try again in a few minutes.');
+  if (!res.ok || !answer.ok) throw new Error(answer.error || `Something went wrong, and your ${what} wasn’t sent. Please try again in a few minutes.`);
   return answer;
 }
 const sendReport = d => sendToReviewer({
